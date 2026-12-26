@@ -152,7 +152,8 @@ const freeze = { fn: "freeze", wallet: buyer.publicKey() } as const;
 await finishSwitch(as(admin), loan, freeze, await signed(admin, prepareSwitch(as(admin), loan, freeze)));
 await repay(loan, 4_500);
 await refused("A frozen wallet can't collect", () => chain.prepare({ fn: "claim", loanId: loan, owner: buyer.publicKey() }, buyer.publicKey()), /frozen/);
-await refused("A frozen wallet can't sell", async () => straightToStellar(sale(loan, buyer, spare, 1_000, 1), buyer, spare), /frozen|enough/);
+// The lender has plenty of USDC, so only the freeze can stop this one.
+await refused("A frozen wallet can't sell", async () => straightToStellar(sale(loan, buyer, lender, 1_000, 1), buyer, lender), /frozen/);
 const unfreeze = { ...freeze, fn: "unfreeze" } as const;
 await finishSwitch(as(admin), loan, unfreeze, await signed(admin, prepareSwitch(as(admin), loan, unfreeze)));
 

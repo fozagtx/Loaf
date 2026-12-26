@@ -20,7 +20,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     <dialog
       ref={ref}
       aria-labelledby={id}
-      onClose={onClose}
+      // React hands on the close of a sheet that was opened from inside this one.
+      onClose={(e) => e.target === e.currentTarget && onClose()}
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] bg-card text-ink outline-none open:animate-in open:duration-200 open:fade-in open:slide-in-from-bottom-4 motion-reduce:animate-none sm:inset-0 sm:m-auto sm:h-fit sm:max-w-md sm:rounded-[28px]"
     >

@@ -102,6 +102,8 @@ export function SwapView({ wallet, offer, agreement }: { wallet: string; offer: 
                 onDone={() => {
                   if (side === "seller") return;
                   setJustSold(true);
+                  // The button is far down on a phone, and the good news is at the top.
+                  window.scrollTo({ top: 0 });
                   playSound("right");
                 }}
               >
