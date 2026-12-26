@@ -1,0 +1,17 @@
+[package]
+name = "loaf-tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[lib]
+path = "lib.rs"
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+shared.workspace = true
+loan-registry = { path = "../loan-registry" }
+swap = { path = "../swap" }
+splitter = { path = "../splitter" }
