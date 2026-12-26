@@ -195,7 +195,8 @@ export function liveChain({ rpcUrl, passphrase, usdc, ...contracts }: Settings):
       if (!isCall(tx.operations, call)) throw new ChainError("Your wallet sent back something else. Nothing moved. Try again.");
       const sent = await server.sendTransaction(tx);
       if (sent.status === "ERROR") throw new ChainError("Stellar didn’t accept this. Nothing moved. Try again.");
-      const result = await server.pollTransaction(sent.hash, { attempts: 30 });
+      // It is already on its way, so a dropped connection from here on doesn't mean that nothing moved.
+      const result = await server.pollTransaction(sent.hash, { attempts: 30 }).catch(() => ({ status: rpc.Api.GetTransactionStatus.NOT_FOUND }) as const);
       if (result.status === rpc.Api.GetTransactionStatus.SUCCESS) {
         return { hash: sent.hash, value: result.returnValue ? scValToNative(result.returnValue) : null };
       }

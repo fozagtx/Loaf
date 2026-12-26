@@ -52,6 +52,12 @@ export function nextDue(loan: Progress): Date | null {
 
 export const repaymentsLeft = (loan: Progress) => loan.repayments - loan.alreadyRepaid - Number(loan.received / loan.repayment);
 
+/** Everything the borrower still has to repay. */
+export const stillOwed = (loan: Progress) => loan.repayment * BigInt(loan.repayments - loan.alreadyRepaid) - loan.received;
+
+/** What is still missing from the next repayment. */
+export const dueNow = (loan: Progress) => (stillOwed(loan) > 0n ? loan.repayment - (loan.received % loan.repayment) : 0n);
+
 /** The same rule as the contract: late after 5 days, default after 90. */
 export function statusOf(loan: Progress, now = new Date()): Status {
   const due = nextDue(loan);
@@ -82,6 +88,9 @@ export function usualRepayment(amount: number, rate: number, repayments: number,
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 export const showDay = (date: Date) => day.format(date);
+
+const minute = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+export const showTime = (date: Date) => `${minute.format(date)} UTC`;
 
 /** "GB7K…4Q2X" */
 export const shortWallet = (wallet: string) => `${wallet.slice(0, 4)}…${wallet.slice(-4)}`;

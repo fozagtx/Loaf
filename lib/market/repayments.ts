@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 
 import type { Db } from "@/lib/db";
-import { nextDue } from "@/lib/loan";
+import { nextDue, stillOwed } from "@/lib/loan";
 import { money } from "@/lib/money";
 import { Problem } from "@/lib/problem";
 import type { Call } from "@/lib/stellar/types";
@@ -9,11 +9,6 @@ import type { Call } from "@/lib/stellar/types";
 import { requireDesk, type Context } from "./context";
 import { holding, type Holding } from "./listings";
 import { LOAN, loanById, loanFrom, syncLoan, type Loan } from "./loans";
-
-/** What is still missing from the next repayment. */
-export const dueNow = (loan: Loan) => (loan.status === "repaid" ? 0n : loan.repayment - (loan.received % loan.repayment));
-
-const stillOwed = (loan: Loan) => loan.repayment * BigInt(loan.repayments - loan.alreadyRepaid) - loan.received;
 
 /** Every loan that is still being repaid, the most overdue first. */
 export async function repaymentsDue(context: Context) {

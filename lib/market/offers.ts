@@ -3,6 +3,7 @@ import { DAY, MOST_OWNERS, SMALLEST_SALE } from "@/lib/loan";
 import { count, priceOf, usdc } from "@/lib/money";
 import { Problem } from "@/lib/problem";
 import type { SharedCall } from "@/lib/stellar/types";
+import { turnOf } from "@/lib/turn";
 
 import { agreementText } from "./agreement";
 import { memberOf, requireApproved, type Context } from "./context";
@@ -50,14 +51,6 @@ export async function offerById({ db, wallet, now }: Pick<Context, "db" | "walle
 export async function offersOf({ db, wallet, now }: Pick<Context, "db" | "wallet" | "now">): Promise<Offer[]> {
   const rows = await db.query(`select ${OFFER} where $1 in (o.buyer, s.seller) order by o.created_at desc limit 200`, [wallet]);
   return rows.map((row) => offerFrom(row, now()));
-}
-
-/** Whose move it is: they answer the offer, or sign the sale. */
-export function turnOf(offer: Offer): "seller" | "buyer" | null {
-  if (offer.status === "waiting") return "seller";
-  if (offer.status === "countered") return "buyer";
-  if (offer.status === "accepted") return offer.sellerSigned ? "buyer" : "seller";
-  return null;
 }
 
 /** Units of a listing that aren't promised to someone else. */

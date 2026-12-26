@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 
+import { CHECKS, type Check } from "@/lib/checks";
 import type { Db } from "@/lib/db";
 import { dueDates, statusOf, STATUSES, type Every, type LoanType, type Status } from "@/lib/loan";
 import { Problem } from "@/lib/problem";
@@ -143,8 +144,16 @@ export async function finishLoan({ db, chain, wallet }: Context, id: string, sig
   await db.query("update loans set state = 'checking' where id = $1", [id]);
 }
 
-export const CHECKS = { papers: "The original papers are here", borrower: "The borrower confirmed the loan", numbers: "The numbers match the agreement" } as const;
-export type Check = keyof typeof CHECKS;
+export type WaitingLoan = Loan & { lenderName: string; fileName: string; checks: Check[] };
+
+/** What is on the trustee's desk, the oldest first. */
+export async function waitingLoans(context: Context): Promise<WaitingLoan[]> {
+  requireDesk(context, "trustee");
+  const rows = await context.db.query(
+    `select ${LOAN}, l.checks, m.name as lender_name, f.name as file_name from loans l join members m on m.wallet = l.lender join files f on f.id = l.file where l.state = 'checking' order by l.created_at`,
+  );
+  return rows.map((row) => ({ ...loanFrom(row), lenderName: row.lender_name as string, fileName: row.file_name as string, checks: row.checks as Check[] }));
+}
 
 async function waitingLoan(context: Context, id: string) {
   requireDesk(context, "trustee");
@@ -163,6 +172,11 @@ export async function prepareApproval(context: Context, id: string) {
   const [{ checks }] = await context.db.query<{ checks: string[] }>("select checks from loans where id = $1", [id]);
   if (!Object.keys(CHECKS).every((check) => checks.includes(check))) throw new Problem("Finish all three checks first.");
   const onChain = await context.chain.loan(id);
+  if (onChain?.token) {
+    // The trustee signed, but the page closed before the answer came back.
+    await syncLoan(context, id);
+    throw new Problem("You already approved this loan. Reload the page.");
+  }
   if (!onChain || !sameLoan(loan, onChain)) throw new Problem("The numbers on this page don’t match the ones the lender signed. Don’t approve this loan.");
   return context.chain.prepare({ fn: "approve_loan", loanId: id }, context.wallet);
 }
@@ -174,14 +188,20 @@ export async function finishApproval(context: Context, id: string, signed: strin
 }
 
 export async function prepareRefusal(context: Context, id: string) {
-  await waitingLoan(context, id);
+  const loan = await waitingLoan(context, id);
+  if (!(await context.chain.loan(id))) {
+    await context.db.query("update loans set state = 'refused', reason = $2 where id = $1", [id, loan.reason ?? "The trustee refused this loan. Ask them why."]);
+    throw new Problem("You already refused this loan. Reload the page.");
+  }
   return context.chain.prepare({ fn: "refuse_loan", loanId: id }, context.wallet);
 }
 
 export async function finishRefusal(context: Context, id: string, reason: string, signed: string) {
   await waitingLoan(context, id);
+  // Saved first, so the reason isn't lost if the answer from Stellar is.
+  await context.db.query("update loans set reason = $2 where id = $1", [id, reason]);
   await context.chain.send(signed, context.wallet, { fn: "refuse_loan", loanId: id });
-  await context.db.query("update loans set state = 'refused', reason = $2 where id = $1", [id, reason]);
+  await context.db.query("update loans set state = 'refused' where id = $1", [id]);
 }
 
 /** Reads a loan from Stellar and puts the database right: units, balances, status and listings. */
