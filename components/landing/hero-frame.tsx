@@ -7,7 +7,7 @@ export function HeroFrame({ title, lede, children }: { title: [string, string]; 
   return (
     <section className="mx-auto w-full max-w-[1360px] px-4 pt-10 sm:px-6 sm:pt-14">
       <div className="flex flex-col items-center text-center">
-        <h1 className="text-[clamp(3rem,10vw,8.5rem)] leading-[0.9] font-semibold tracking-[-0.035em]">
+        <h1 className="text-[clamp(3rem,8vw,7.5rem)] text-balance leading-[0.9] font-semibold tracking-[-0.035em]">
           <span className="block">{title[0]}</span> <span className="block">{title[1]}</span>
         </h1>
         <p className="mt-8 max-w-2xl text-xl leading-normal text-balance text-muted sm:text-2xl">{lede}</p>

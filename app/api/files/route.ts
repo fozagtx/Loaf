@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   if (name === null || !["business", "loan"].includes(kind)) return Response.json({ problem: "Something in the form isn’t right." }, { status: 400 });
   try {
     const me = await context();
-    if (!me) return Response.json({ problem: "Log in with your wallet first." }, { status: 401 });
+    if (!me) return Response.json({ problem: "Connect your wallet first." }, { status: 401 });
     if (Number(request.headers.get("content-length") ?? 0) > MOST_BYTES) throw new Problem("That file is over 4 MB. Save a smaller PDF and try again.");
     const bytes = new Uint8Array(await request.arrayBuffer());
     let readable = "document.pdf";

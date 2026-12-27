@@ -41,10 +41,10 @@ async function Who() {
           How it works
         </Link>
         <div className="flex items-center gap-2">
-          <LogInButton variant="neutral" className="max-sm:px-3 max-sm:text-sm">
-            Log in
+          <LogInButton className="max-sm:px-3 max-sm:text-sm">
+            Connect wallet
           </LogInButton>
-          <Link href="/sell" className={buttonVariants({ className: "max-sm:px-3 max-sm:text-sm" })}>
+          <Link href="/sell" className={buttonVariants({ variant: "neutral", className: "max-[389px]:hidden max-sm:px-3 max-sm:text-sm" })}>
             Sell a loan
           </Link>
         </div>

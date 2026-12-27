@@ -38,7 +38,7 @@ async function safely<T>(work: () => Promise<T>): Promise<Result<T>> {
 
 async function me(): Promise<Context> {
   const context = await session.context();
-  if (!context) throw new Problem("Log in with your wallet first.");
+  if (!context) throw new Problem("Connect your wallet first.");
   return context;
 }
 
