@@ -4,7 +4,7 @@
 
 # Loaf
 
-**Sell a slice. Get cash today.**
+**Sell a slice of a loan. Get cash today.**
 
 A marketplace where small lenders sell part of a loan, and buyers get paid as it's repaid. A slice of toast explains every number.
 
@@ -44,7 +44,7 @@ If either half of the swap fails, nothing moves.
 | | Wait it out | Sell on paper | Loaf |
 | --- | :---: | :---: | :---: |
 | Cash before the loan is repaid | No | Yes | **Yes** |
-| Sell only a slice | - | Depends | **Yes** |
+| Sell only a slice of the loan | - | Depends | **Yes** |
 | Units and money move at the same moment | - | No | **Yes** |
 | The same loan can't be added twice | - | Depends | **Yes** |
 | Each repayment is split by code | - | Depends | **Yes** |
@@ -53,7 +53,7 @@ If either half of the swap fails, nothing moves.
 
 ### Pick how much to sell
 
-Tap the loaf to choose a slice. Crumb, the slice of toast, says what you'd get after the 1% fee. A lender always keeps at least 10%, so they still care if the loan is repaid.
+Tap the loaf to choose how big a slice of the loan to sell. Crumb, the slice of toast, says what you'd get after the 1% fee. A lender always keeps at least 10%, so they still care if the loan is repaid.
 
 <img src="docs/images/sell.png" alt="A lender sells 40% of a $24,000 delivery van loan for $9,400 and would get $9,306" width="760" />
 

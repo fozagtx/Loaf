@@ -23,7 +23,7 @@ function Picture({ name, alt, width, height }: { name: string; alt: string; widt
 const step = (name: string, alt: string) => <Picture name={name} alt={alt} width={640} height={480} />;
 
 const steps: Card[] = [
-  { name: "List a slice", description: "Pick how much of your loan to sell.", image: step("step-list", "A lender chooses to sell 40% of a $50,000 loan"), featured: true },
+  { name: "List part of a loan", description: "Pick how much of your loan to sell.", image: step("step-list", "A lender chooses to sell 40% of a $50,000 loan"), featured: true },
   { name: "Swap in one step", description: "Units and money change hands at the same moment.", image: step("step-swap", "20,000 units and $19,600 change hands together") },
   { name: "Collect as it’s repaid", description: "Each repayment is split and ready to collect.", image: step("step-collect", "Crumb says a repayment came in and $1,800 is ready to collect") },
 ];
@@ -33,7 +33,7 @@ export default function Page() {
     <MotionRoot>
       <Nav />
       <main>
-        <HeroFrame title={["Sell a slice.", "Get cash today."]} lede="Small lenders sell part of a loan. Buyers get paid as it’s repaid.">
+        <HeroFrame title={["Sell a slice of a loan.", "Get cash today."]} lede="Small lenders sell part of a loan. Buyers get paid as it’s repaid.">
           <Picture name="hero" alt="A $50,000 loan drawn as a loaf of ten slices. Four yellow slices are for sale. Crumb explains what the buyer pays and collects." width={1200} height={680} />
         </HeroFrame>
         <Section id="how" title="How it works">
