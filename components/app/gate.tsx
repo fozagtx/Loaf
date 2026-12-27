@@ -50,7 +50,7 @@ export function deskGate(me: Viewer | null, desk: Viewer["desks"][number], title
       first={
         <Panel>
           <PageTitle>{title}</PageTitle>
-          <p className="mt-3 text-[17px] text-muted">Log in with the wallet that runs this desk.</p>
+          <p className="mt-3 text-[17px] text-muted">Connect the wallet that runs this desk.</p>
         </Panel>
       }
     />
